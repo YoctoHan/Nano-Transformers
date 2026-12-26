@@ -1,7 +1,12 @@
 import pytest
 import torch
 
-import cudalab
+# 整个文件都需要 GPU 和编译好的扩展。没有 CUDA 的机器上由 conftest 跳过，
+# 并且不在收集阶段加载 _C，否则还没开始跳过就会因为导入失败而报错。
+pytestmark = pytest.mark.cuda
+
+if torch.cuda.is_available():
+    import cudalab
 
 DTYPES = [torch.float32, torch.float64, torch.float16, torch.bfloat16]
 SIZES = [1, 7, 256, 1000, 1 << 20, (1 << 20) + 3]

@@ -13,8 +13,9 @@ dependencies = ["torch>=2.4", "numpy"]
 dev = ["pytest"]
 
 [tool.setuptools]
-packages = ["cudalab"]
+packages = ["cudalab", "nano_transformers"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = ["cuda: 需要 CUDA 设备，没有 GPU 时自动跳过"]
