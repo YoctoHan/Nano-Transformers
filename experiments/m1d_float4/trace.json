@@ -1,0 +1,130 @@
+[
+  {
+    "case": "baseline",
+    "n": 1024,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "aligned",
+    "n": 1024,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "cudalab::vector_add_float4_kernel(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "tail",
+    "n": 1048579,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "cudalab::vector_add_float4_kernel(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "a_offset",
+    "n": 1024,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      4,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "b_offset",
+    "n": 1024,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      4,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "realigned",
+    "n": 1024,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "cudalab::vector_add_float4_kernel(float const*, float const*, float*, long)"
+    ]
+  },
+  {
+    "case": "fp16",
+    "n": 1024,
+    "dtype": "torch.float16",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<c10::Half>(c10::Half const*, c10::Half const*, c10::Half*, long)"
+    ]
+  },
+  {
+    "case": "bf16",
+    "n": 1024,
+    "dtype": "torch.bfloat16",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<c10::BFloat16>(c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, long)"
+    ]
+  },
+  {
+    "case": "fp64",
+    "n": 1024,
+    "dtype": "torch.float64",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": [
+      "void cudalab::vector_add_kernel<double>(double const*, double const*, double*, long)"
+    ]
+  },
+  {
+    "case": "empty",
+    "n": 0,
+    "dtype": "torch.float32",
+    "ptr_mod16": [
+      0,
+      0,
+      0
+    ],
+    "cuda_events": []
+  }
+]

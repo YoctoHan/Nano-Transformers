@@ -1,0 +1,11 @@
+		Function : void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)
+        /*00f0*/                   LDG.E.CONSTANT R5, [R4.64] ;                              /* 0x0000000404057981 */
+        /*0100*/                   LDG.E.CONSTANT R2, [R2.64] ;                              /* 0x0000000402027981 */
+        /*0140*/                   STG.E [R6.64], R9 ;                                       /* 0x0000000906007986 */
+		Function : cudalab::vector_add_float4_kernel(float const*, float const*, float*, long)
+        /*0140*/              @!P0 LDG.E.128.CONSTANT R4, [R4.64] ;                          /* 0x0000000404048981 */
+        /*0150*/              @!P0 LDG.E.128.CONSTANT R8, [R8.64] ;                          /* 0x0000000408088981 */
+        /*0210*/              @!P0 STG.E.128 [R16.64], R20 ;                                 /* 0x0000001410008986 */
+        /*02b0*/                   LDG.E.CONSTANT R5, [R4.64] ;                              /* 0x0000000404057981 */
+        /*02c0*/                   LDG.E.CONSTANT R2, [R2.64] ;                              /* 0x0000000402027981 */
+        /*0300*/                   STG.E [R6.64], R9 ;                                       /* 0x0000000906007986 */
