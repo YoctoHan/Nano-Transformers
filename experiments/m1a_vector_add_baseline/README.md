@@ -1,6 +1,6 @@
 # M1-A · vector_add 基线
 
-关联 [#2](https://github.com/YoctoHan/Nano-Transformers/issues/2)。在不改 kernel 和计时脚本的前提下，测出 `cudalab.vector_add` 与 `torch.add` 在哪些输入规模上差距最大、且多轮方向一致。
+关联 [#2](https://github.com/YoctoHan/inference-delta/issues/2)。在不改 kernel 和计时脚本的前提下，测出 `cudalab.vector_add` 与 `torch.add` 在哪些输入规模上差距最大、且多轮方向一致。
 
 ## 结论
 
@@ -9,7 +9,7 @@
   - FP16 大数组（2^24、2^28）慢 28%～30%，差在 kernel 本身。
   - FP32 大数组（2^24、2^28）只慢 1.5%～1.6%，两种实现的有效带宽都在 1630～1720 GB/s。
   - 小数组（2^16、2^20）慢 20%～27%。这几组测到的是 CPU 侧每次调用的开销（约 9.1 μs 对 7.5 μs），与 kernel 快慢无关。
-- **供 [#5](https://github.com/YoctoHan/Nano-Transformers/issues/5) 复用的输入选 FP32、N = 2^28。** 它由 GPU 执行时间主导，轮间波动只有 0.1 个百分点。它与 `torch.add` 的差距只有 1.5%，向量化的可见收益预计也在这个量级。
+- **供 [#5](https://github.com/YoctoHan/inference-delta/issues/5) 复用的输入选 FP32、N = 2^28。** 它由 GPU 执行时间主导，轮间波动只有 0.1 个百分点。它与 `torch.add` 的差距只有 1.5%，向量化的可见收益预计也在这个量级。
 
 数据只在一张 A800 上测得，PyTorch 和 CUDA 版本与仓库默认值不同，见[环境](#环境)和[未验证与局限](#未验证与局限)。
 
@@ -25,7 +25,7 @@
 
 ## 口径
 
-- 基线为 [6df53c2](https://github.com/YoctoHan/Nano-Transformers/tree/6df53c2)，release 构建，kernel 和计时脚本都没有改动。
+- 基线为 [6df53c2](https://github.com/YoctoHan/inference-delta/tree/6df53c2)，release 构建，kernel 和计时脚本都没有改动。
 - FP32、FP16 各测 `N = 2^16, 2^20, 2^24, 2^28`，由 `benchmarks/bench_vector_add.py` 原样执行。计时用 `cudalab/bench.py` 的 CUDA Event，每组预热 10 次、计时 100 次取均值。
 - 一轮是一个独立进程。正式数据是连续的三轮，15 分钟后按同样的流程复测三轮。
 - 相对差按 `(t_cudalab / t_torch - 1) × 100%` 逐轮计算，正值表示自写实现更慢。汇总取三轮的中位数和最小值至最大值。

@@ -1,6 +1,6 @@
 # M1-C · 只替换注意力后的残差加法
 
-[Issue #4](https://github.com/YoctoHan/Nano-Transformers/issues/4) · [测量前预测](prediction.md) · [首测](records/measure.json) · [独立复测](records/repeat.json) · [分层采样](records/profile.json)
+[Issue #4](https://github.com/YoctoHan/inference-delta/issues/4) · [测量前预测](prediction.md) · [首测](records/measure.json) · [独立复测](records/repeat.json) · [分层采样](records/profile.json)
 
 **本次 A800 实验中，标量 `cudalab.vector_add` 没有带来整模加速。** 两种序列长度下，独立加法的配对耗时中位数增加约 19%～21%，完整前向增加约 3.6%。长序列有 3 轮方向相反。保留 `torch.add` 为默认实现。
 
@@ -64,7 +64,7 @@ x = torch.add(x, self.mlp(self.ln2(x)))
 
 ## 环境与复现
 
-2026-12-27，基于 [9c0ff77](https://github.com/YoctoHan/Nano-Transformers/tree/9c0ff77b8296a8ad221bfff39d32833f1f7ca437) 加本次改动。[文件校验值](measured.sha256) 对应服务器上实际验证的模型、CLI、计时、采样和测试代码。构建、测试和计时使用同一张 A800 80GB PCIe，驱动 580.159.04，CUDA Toolkit 12.9（nvcc 12.9.86），PyTorch 2.9.0+cu129，Python 3.12.12，GCC 11.4.0，pytest 9.2.0。release 构建，`-O3 -lineinfo`，目标 `sm_80`。
+2026-12-27，基于 [9c0ff77](https://github.com/YoctoHan/inference-delta/tree/9c0ff77b8296a8ad221bfff39d32833f1f7ca437) 加本次改动。[文件校验值](measured.sha256) 对应服务器上实际验证的模型、CLI、计时、采样和测试代码。构建、测试和计时使用同一张 A800 80GB PCIe，驱动 580.159.04，CUDA Toolkit 12.9（nvcc 12.9.86），PyTorch 2.9.0+cu129，Python 3.12.12，GCC 11.4.0，pytest 9.2.0。release 构建，`-O3 -lineinfo`，目标 `sm_80`。
 
 共享服务器使用已有的 `vllm/vllm-openai:v0.11.2` 离线容器，仅挂载选定的空闲卡。采样、首测、复测各自前后均见 14 MiB 已用显存、0% 利用率。该检查无法排除测量期间全部主机负载波动。使用镜像内 PyTorch 和编译器，pytest 及纯 Python 依赖通过只读使用的导入路径提供，未执行会下载其他版本的 `make env`。
 

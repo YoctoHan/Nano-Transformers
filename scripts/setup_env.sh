@@ -32,8 +32,8 @@ echo ">>> 安装 torch==${TORCH_VERSION} (${TORCH_INDEX_URL})"
 uv pip install "torch==${TORCH_VERSION}" --index-url "${TORCH_INDEX_URL}"
 
 echo ">>> 安装构建工具与开发依赖"
-uv pip install setuptools wheel ninja
-uv pip install -e ".[dev]" --no-build-isolation
+uv pip install "setuptools>=64" wheel ninja
+INFERENCE_DELTA_BUILD_CUDA=1 uv pip install -e ".[m1,dev]" --no-build-isolation
 
 echo ">>> 环境自检"
 python - <<'EOF'

@@ -1,6 +1,6 @@
 # M1-D · FP32 每个线程读写四个数，何时更快？
 
-[Issue #5](https://github.com/YoctoHan/Nano-Transformers/issues/5) · [测量前预测](prediction.md) · [首测](measure.json) · [复测](repeat.json) · [实际调用](trace.json) · [访存指令](loads.txt) · [实测源码校验值](measured.sha256)
+[Issue #5](https://github.com/YoctoHan/inference-delta/issues/5) · [测量前预测](prediction.md) · [首测](measure.json) · [复测](repeat.json) · [实际调用](trace.json) · [访存指令](loads.txt) · [实测源码校验值](measured.sha256)
 
 **在这张 A800 上，2²⁴ 和 2²⁸ 个元素时，float4 相对标量版连续 12 轮都更快。** 配对加速比分别为 1.0135× 和 1.0153×。其余三组没有稳定优势。五组都没有稳定跑赢 `torch.add`。
 
@@ -36,7 +36,7 @@
 
 ## 环境与复现
 
-2026-12-28，基于 [9c0ff77](https://github.com/YoctoHan/Nano-Transformers/tree/9c0ff77b8296a8ad221bfff39d32833f1f7ca437) 加本次更改。单张 NVIDIA A800 80GB PCIe，驱动 580.159.04，CUDA Toolkit 12.9（nvcc 12.9.86），PyTorch 2.9.0+cu129，Python 3.12.12，GCC 11.4.0，pytest 9.2.0，Compute Sanitizer 2025.2.1。release 构建，sm_80，-O3 -lineinfo。seed 0，FP32，一维连续输入。两次计时前后 GPU 均为 14 MiB、0% 利用率。共享主机仍可能存在 CPU 波动。
+2026-12-28，基于 [9c0ff77](https://github.com/YoctoHan/inference-delta/tree/9c0ff77b8296a8ad221bfff39d32833f1f7ca437) 加本次更改。单张 NVIDIA A800 80GB PCIe，驱动 580.159.04，CUDA Toolkit 12.9（nvcc 12.9.86），PyTorch 2.9.0+cu129，Python 3.12.12，GCC 11.4.0，pytest 9.2.0，Compute Sanitizer 2025.2.1。release 构建，sm_80，-O3 -lineinfo。seed 0，FP32，一维连续输入。两次计时前后 GPU 均为 14 MiB、0% 利用率。共享主机仍可能存在 CPU 波动。
 
 在仓库根目录先用 nvidia-smi 选空闲卡，只向进程暴露该卡。首次运行 make env，原生代码变更后执行 make build 和 make test。普通联网环境可按仓库默认的 cu128 配置搭建。下面展示本次 cu129 版本对应的命令。
 
