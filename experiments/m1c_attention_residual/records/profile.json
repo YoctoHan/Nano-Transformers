@@ -1,0 +1,118 @@
+{
+  "mode": "profile",
+  "seed": 0,
+  "torch": "2.9.0+cu129",
+  "cuda": "12.9",
+  "python": "3.12.12",
+  "gpu": "NVIDIA A800 80GB PCIe",
+  "dtype": "float32",
+  "rtol": 1e-05,
+  "atol": 1e-05,
+  "warmup": 10,
+  "cases": [
+    {
+      "shape": [
+        2,
+        256,
+        128
+      ],
+      "max_abs_error": {
+        "residual_0": 0.0,
+        "block_0": 0.0,
+        "residual_1": 0.0,
+        "block_1": 0.0,
+        "logits": 0.0
+      },
+      "profiles": {
+        "torch": {
+          "calls": 2,
+          "target_us": 4.288,
+          "total_us": 352.413,
+          "share_pct": 1.2167542060026162,
+          "layers": [
+            {
+              "layer": 0,
+              "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+              "us": 2.144
+            },
+            {
+              "layer": 1,
+              "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+              "us": 2.144
+            }
+          ]
+        },
+        "cudalab": {
+          "calls": 2,
+          "target_us": 4.544,
+          "total_us": 353.025,
+          "share_pct": 1.2871609659372565,
+          "layers": [
+            {
+              "layer": 0,
+              "kernel": "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)",
+              "us": 2.272
+            },
+            {
+              "layer": 1,
+              "kernel": "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)",
+              "us": 2.272
+            }
+          ]
+        }
+      }
+    },
+    {
+      "shape": [
+        2,
+        32,
+        128
+      ],
+      "max_abs_error": {
+        "residual_0": 0.0,
+        "block_0": 0.0,
+        "residual_1": 0.0,
+        "block_1": 0.0,
+        "logits": 0.0
+      },
+      "profiles": {
+        "torch": {
+          "calls": 2,
+          "target_us": 4.128,
+          "total_us": 183.013,
+          "share_pct": 2.2555774726385556,
+          "layers": [
+            {
+              "layer": 0,
+              "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+              "us": 2.08
+            },
+            {
+              "layer": 1,
+              "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+              "us": 2.048
+            }
+          ]
+        },
+        "cudalab": {
+          "calls": 2,
+          "target_us": 4.032,
+          "total_us": 183.136,
+          "share_pct": 2.201642495194828,
+          "layers": [
+            {
+              "layer": 0,
+              "kernel": "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)",
+              "us": 2.016
+            },
+            {
+              "layer": 1,
+              "kernel": "void cudalab::vector_add_kernel<float>(float const*, float const*, float*, long)",
+              "us": 2.016
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

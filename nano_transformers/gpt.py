@@ -1,7 +1,7 @@
 """小型 GPT-3 风格参考模型：从 token IDs 到 logits 的单次前向。
 
-结构沿用 GPT-2 / GPT-3 的 decoder-only、pre-LN 设计，只依赖 PyTorch。后续每次替换算子，
-都用相同的权重和输入回到这份实现做对照。
+结构沿用 GPT-2 / GPT-3 的 decoder-only、pre-LN 设计。默认只依赖 PyTorch。
+CUDA 推理时可在同一份权重和输入上切换注意力后的残差加法。
 
 与完整 GPT-3 的差异，均为有意简化：
 
@@ -15,6 +15,7 @@
 """
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, fields
 
 import torch
@@ -106,10 +107,11 @@ class Block(nn.Module):
         self.ln2 = nn.LayerNorm(config.hidden_size)
         self.mlp = MLP(config)
 
-    def forward(self, x: Tensor) -> Tensor:
-        # 残差相加 1：注意力之后。目前固定用 PyTorch 的加法，实现开关由后续接入任务增加。
-        x = torch.add(x, self.attn(self.ln1(x)))
-        # 残差相加 2：MLP 之后。
+    def forward(
+        self, x: Tensor, *, attention_add: Callable[[Tensor, Tensor], Tensor] = torch.add
+    ) -> Tensor:
+        # 只有注意力后的残差加法参与对照，MLP 后始终使用 torch.add。
+        x = attention_add(x, self.attn(self.ln1(x)))
         x = torch.add(x, self.mlp(self.ln2(x)))
         return x
 
@@ -151,7 +153,8 @@ class GPT(nn.Module):
             nn.init.normal_(block.attn.proj.weight, mean=0.0, std=residual_std)
             nn.init.normal_(block.mlp.proj.weight, mean=0.0, std=residual_std)
 
-    def forward(self, token_ids: Tensor) -> Tensor:
+    def forward(self, token_ids: Tensor, *, residual_add: str = "torch") -> Tensor:
+        """用 torch.add 或已有的标量 cudalab.vector_add 计算注意力后的残差。"""
         if token_ids.dim() != 2:
             raise ValueError(
                 f"token_ids must have shape [batch, seq_len], got {tuple(token_ids.shape)}"
@@ -162,8 +165,22 @@ class GPT(nn.Module):
                 f"seq_len must be in [1, max_seq_len={self.config.max_seq_len}], got {seq_len}"
             )
 
+        # 每次前向仅选择一次实现。自定义算子无反向传播，不做隐式拷贝或回退。
+        if residual_add == "torch":
+            attention_add = torch.add
+        elif residual_add == "cudalab":
+            if self.training or not torch.is_inference_mode_enabled():
+                raise RuntimeError("cudalab requires model.eval() and torch.inference_mode()")
+            if not token_ids.is_cuda or self.wte.weight.device != token_ids.device:
+                raise RuntimeError("cudalab requires model and token IDs on the same CUDA device")
+            from cudalab import vector_add
+
+            attention_add = vector_add
+        else:
+            raise ValueError(f"residual_add must be 'torch' or 'cudalab', got {residual_add!r}")
+
         # 位置 embedding 是 [T, C]，对 batch 维广播
         x = self.wte(token_ids) + self.wpe(self.position_ids[:seq_len])
         for block in self.blocks:
-            x = block(x)
+            x = block(x, attention_add=attention_add)
         return self.lm_head(self.ln_f(x))

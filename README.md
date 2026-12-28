@@ -29,7 +29,7 @@ CUDA      vector_add_kernel<<<grid, block>>>       在 GPU 上执行
 │   ├── __init__.py               加载 _C.so 并导出算子
 │   ├── ops.py                    算子的 Python 封装
 │   └── bench.py                  基于 CUDA event 的计时工具
-├── nano_transformers/            纯 PyTorch 的参考模型，不依赖 _C.so
+├── nano_transformers/            默认纯 PyTorch，CUDA 推理可选自写残差加法
 │   ├── gpt.py                    小型 GPT-3 风格模型：token IDs -> logits
 │   └── __main__.py               前向示例
 ├── tests/                        正确性测试（与 PyTorch 原生实现对比）
@@ -64,7 +64,7 @@ python -m pytest -q tests/test_gpt.py    # 形状与边界、因果性、注意�
 
 没有安装 NumPy 时，PyTorch 会打印一条 `Failed to initialize NumPy` 的警告，不影响结果。
 
-默认配置是 2 层、4 个头、隐藏维度 128、FFN 维度 512、词表 1024、最大序列长度 256，可以通过 `GPTConfig` 调整。每个 block 是 pre-LN 结构，`x = x + attention(ln1(x))` 和 `x = x + mlp(ln2(x))` 两处残差相加都显式保留，目前用 `torch.add`。
+默认配置是 2 层、4 个头、隐藏维度 128、FFN 维度 512、词表 1024、最大序列长度 256，可以通过 `GPTConfig` 调整。每个 block 是 pre-LN 结构，`x = x + attention(ln1(x))` 和 `x = x + mlp(ln2(x))` 两处残差相加默认都用 `torch.add`。
 
 和完整的 GPT-3 相比，这里做了几处简化：
 
@@ -74,7 +74,20 @@ python -m pytest -q tests/test_gpt.py    # 形状与边界、因果性、注意�
 - **精确 GELU。** GPT-2 的原始实现用的是 tanh 近似。
 - **权重共享。** LM head 与 token embedding 共用同一个矩阵，LM head 没有 bias，与 GPT-2 一致。
 
-测试里标了 `cuda` 的用例需要 GPU。`python -m pytest` 在没有 GPU 的机器上只运行参考模型的用例，其余显示为跳过；在 GPU 环境里两类都会运行。
+没有 GPU 时，`python -m pytest` 会跳过带 `cuda` 标记的用例。GPU 环境运行全套测试前请先编译扩展。
+
+## 注意力后的残差加法
+
+`model(token_ids, residual_add="cudalab")` 只切换注意力后的加法，MLP 后仍用 `torch.add`。自写实现要求 CUDA、`eval()` 和 `torch.inference_mode()`。扩展不可用时会报错。默认 `residual_add="torch"` 无需导入扩展。
+
+```bash
+python -m nano_transformers --device cuda --residual-add torch
+python -m nano_transformers --device cuda --residual-add cudalab
+python -m benchmarks.bench_residual measure
+python -m benchmarks.bench_residual profile
+```
+
+计时与采样分开运行，结果写到 `build/m1c/`。两种模式都先检查两层残差、Block 输出和 logits。详见 [#4 实验记录与复现步骤](experiments/m1c_attention_residual/README.md)。
 
 ## 新增一个算子
 

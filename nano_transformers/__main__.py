@@ -19,6 +19,10 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--seq-len", type=int, default=256)
     parser.add_argument("--device", default="cpu", help="例如 cpu 或 cuda")
+    parser.add_argument(
+        "--residual-add", choices=("torch", "cudalab"), default="torch",
+        help="注意力后的残差加法实现，cudalab 需使用 --device cuda 并编译扩展",
+    )
     args = parser.parse_args()
 
     config = GPTConfig()
@@ -28,10 +32,11 @@ def main() -> None:
     token_ids = torch.randint(config.vocab_size, (args.batch_size, args.seq_len)).to(args.device)
 
     with torch.inference_mode():
-        logits = model(token_ids)
+        logits = model(token_ids, residual_add=args.residual_add)
 
     num_params = sum(p.numel() for p in model.parameters())
     print(f"torch {torch.__version__} | device {logits.device} | seed {args.seed}")
+    print(f"attention residual: {args.residual_add}")
     print(f"config: {config}")
     print(f"parameters: {num_params:,}")
     print(f"token_ids: shape {tuple(token_ids.shape)}, dtype {token_ids.dtype}")
