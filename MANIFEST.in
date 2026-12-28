@@ -1,0 +1,7 @@
+recursive-include csrc *.cpp *.cu *.cuh
+recursive-include cases case.json
+include ROADMAP.md Makefile scripts/setup_env.sh
+recursive-include case_tests *.py
+recursive-include tests *.py
+recursive-include benchmarks *.py
+include docs/m1.md

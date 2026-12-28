@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "opt-1.3b-a100-b8-s512-g128",
+  "status": "planned",
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "memory_gb": 40,
+    "count": 1
+  },
+  "model": {
+    "repo": "facebook/opt-1.3b",
+    "revision": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62",
+    "context_window": 2048,
+    "usage": "non-commercial-research-only",
+    "note": "GPT-3 同类公开参照，结论仅适用于这个 OPT 版本。"
+  },
+  "tokenizer": {
+    "repo": "facebook/opt-1.3b",
+    "revision": "3f5c25d0bc631cb57ac65913f76e22c2dfb61d62"
+  },
+  "engine": {
+    "name": "vllm",
+    "version": "0.36.0",
+    "build": "upstream-unmodified",
+    "dtype": "float16",
+    "tensor_parallel_size": 1,
+    "max_model_len": 2048,
+    "enable_prefix_caching": false
+  },
+  "workload": {
+    "mode": "offline",
+    "arrival": "simultaneous",
+    "distinct_inputs": true,
+    "requests": 8,
+    "input_tokens": 512,
+    "input_includes_special_tokens": true,
+    "output_tokens": 128,
+    "decoding": "greedy",
+    "ignore_eos": true
+  },
+  "measurement": {
+    "cold_first_request": {
+      "process": "fresh",
+      "warmup_batches": 0,
+      "timer_start": "process_start",
+      "timer_end": "all_outputs_returned",
+      "includes_process_start": true,
+      "includes_model_load": true,
+      "milestones": ["engine_ready", "batch_submitted", "first_token"]
+    },
+    "warm_steady_state": {
+      "process": "reused",
+      "warmup_batches": null,
+      "timer_start": "batch_submitted",
+      "timer_end": "all_outputs_returned",
+      "includes_process_start": false,
+      "includes_model_load": false
+    },
+    "report_separately": true
+  },
+  "target_operator": null
+}
