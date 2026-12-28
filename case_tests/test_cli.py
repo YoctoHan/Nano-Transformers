@@ -44,6 +44,24 @@ class CaseCLI(unittest.TestCase):
         self.assertEqual(case["model"]["usage"], "non-commercial-research-only")
         self.assertIsNone(case["target_operator"])
 
+    def test_cross_field_errors_point_to_the_conflict(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.json"
+            for section, field, value, error_path in (
+                ("engine", "max_model_len", 2049, "case.engine.max_model_len"),
+                ("workload", "requests", 4, "case.id"),
+                ("tokenizer", "repo", "facebook/opt-125m", "case.tokenizer.repo"),
+            ):
+                with self.subTest(field=field):
+                    data = load_case(CASE)
+                    data[section][field] = value
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    result = self.run_cli(path)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(error_path, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_bad_json_and_duplicate_keys(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "case.json"
